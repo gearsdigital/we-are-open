@@ -7,3 +7,4 @@ package-lock.json
 .DS_Store
 .phpunit.result.cache
 *.iml
+index.dev.js

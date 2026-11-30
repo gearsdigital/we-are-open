@@ -1,5 +1,13 @@
 <template>
-  <k-section :label="label" class="k-we-are-open-panel-section">
+  <k-field
+    :id="id"
+    :help="help"
+    :input="false"
+    :label="label"
+    :name="name"
+    type="openinghours"
+    class="k-we-are-open-panel-section"
+  >
     <WeAreOpenOpenHoursSection
       :subtitle="openHoursSubtitle"
       :open-hours="localOpenHours"
@@ -19,7 +27,7 @@
         </k-button>
       </k-button-group>
     </footer>
-  </k-section>
+  </k-field>
 </template>
 
 <script>
@@ -27,33 +35,33 @@ import openHoursEditorMixin from "../mixins/openHoursEditorMixin.js";
 import WeAreOpenOpenHoursSection from "./WeAreOpenOpenHoursSection.vue";
 
 /**
- * Panel section wrapper — lets We Are Open be dropped into any blueprint
- * (site.yml, a page, ...) instead of only living in its own dedicated view.
- * Sections load their own data asynchronously (this.load(), inherited from
- * Kirby's section machinery) rather than receiving it as props like the
- * standalone view does, so the shared editing logic lives in
- * openHoursEditorMixin and initOpenHours() is called once loading resolves.
+ * Blueprint field wrapper (`type: openinghours`) — lets We Are Open be
+ * dropped into any blueprint (site.yml, a page, ...) instead of only living
+ * in its own dedicated view. Holds no form value: it saves through the
+ * plugin's own API route via openHoursEditorMixin, like the view does.
  */
 export default {
   components: { WeAreOpenOpenHoursSection },
   mixins: [openHoursEditorMixin],
 
-  data() {
-    return {
-      label: null,
-      isPro: false,
-      defaultStartTime: "08:00:00",
-      defaultEndTime: "17:00:00",
-    };
+  // The form passes an `input` listener to every field; declaring it keeps
+  // Vue 3 from attaching it to the root element, where native input events
+  // from the editor would mark the page as changed.
+  emits: ["input"],
+
+  props: {
+    id: String,
+    name: String,
+    label: String,
+    help: String,
+    isPro: { type: Boolean, default: false },
+    openHours: { type: Array, default: () => [] },
+    defaultStartTime: { type: String, default: "08:00:00" },
+    defaultEndTime: { type: String, default: "17:00:00" },
   },
 
-  async created() {
-    const response = await this.load();
-    this.label = response.label;
-    this.isPro = response.isPro === true;
-    this.defaultStartTime = response.defaultStartTime;
-    this.defaultEndTime = response.defaultEndTime;
-    this.initOpenHours(response.openHours);
+  created() {
+    this.initOpenHours(this.openHours);
   },
 };
 </script>

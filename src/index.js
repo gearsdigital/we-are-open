@@ -5,7 +5,7 @@ panel.plugin("gearsdigital/we-are-open", {
   components: {
     "k-we-are-open-view": WeAreOpenPanelView,
   },
-  sections: {
+  fields: {
     openinghours: WeAreOpenPanelSection,
   },
 });

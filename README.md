@@ -13,7 +13,7 @@ Opening hours change more often than most sites make it easy to update – usual
 - [Configuration](#configuration)
 - [Documentation](#documentation)
   - [Site method](#site-method)
-  - [Panel section](#panel-section)
+  - [Panel field](#panel-field)
   - [KirbyTags](#kirbytags)
   - [Snippets](#snippets)
 - [We Are Open PRO](#we-are-open-pro)
@@ -22,7 +22,7 @@ Opening hours change more often than most sites make it easy to update – usual
 
 ## Requirements
 
-- Kirby CMS >= 4.0
+- Kirby CMS 6 (for Kirby 4 and 5, use the 1.x releases)
 - PHP >= 8.3
 
 ## Installation
@@ -88,15 +88,15 @@ foreach ($hours as $day) {
 
 See [Snippets](#snippets) for all available properties on `BusinessHoursDay` and `TimeRange`.
 
-### Panel section
+### Panel field
 
 Opening hours don't have to live in their own dedicated view — drop the
-`openinghours` [panel section](https://getkirby.com/docs/reference/panel/sections)
+`openinghours` field
 into any blueprint (`site.yml`, a page, wherever it makes sense) instead:
 
 ```yaml
 # site.yml
-sections:
+fields:
   openingHours:
     type: openinghours
     label: Opening Hours # optional, defaults to "Opening hours"
@@ -104,6 +104,9 @@ sections:
 
 It reads and saves the exact same data as the dedicated view — use one, the
 other, or both; they'll always stay in sync.
+
+Blueprints from the Kirby 5 era that still list it under `sections:` with
+`type: openinghours` keep working; Kirby 6 converts them into this field.
 
 ### KirbyTags
 

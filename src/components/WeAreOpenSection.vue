@@ -9,7 +9,7 @@
           <k-text
             v-if="subtitle"
             class="k-we-are-open-subtitle"
-            v-html="subtitle"
+            :text="$h(subtitle)"
           />
         </div>
 

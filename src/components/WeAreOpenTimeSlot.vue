@@ -1,14 +1,16 @@
 <template>
   <div class="k-we-are-open-slot" :class="{ 'has-error': hasError }">
     <k-time-field
-      v-model="localStart"
+      :value="localStart"
+      @input="localStart = $event"
       name="time"
       :label="null"
       :disabled="disabled"
     />
     <span class="k-we-are-open-separator">–</span>
     <k-time-field
-      v-model="localEnd"
+      :value="localEnd"
+      @input="localEnd = $event"
       name="time"
       :label="null"
       :disabled="disabled"
@@ -17,7 +19,6 @@
       icon="remove"
       size="xs"
       @click="onRemove"
-      @click.native="onRemove"
       :title="$t('we-are-open.openHours.removeSlot')"
       :disabled="disabled"
     />

@@ -3,12 +3,11 @@ import openHoursMixin from "./openHoursMixin.js";
 /**
  * Shared editing/save/validation state for anything that lets a user edit
  * and persist the week's opening hours — the standalone panel view and the
- * embeddable panel section both use this, so the save-time validation gate
+ * embeddable blueprint field both use this, so the save-time validation gate
  * (and everything else here) can't drift between the two.
  *
  * Consumers are responsible for getting the source data (openHours,
- * defaultStartTime, defaultEndTime) onto `this` — as props (synchronous,
- * like the view) or via the section's own async load() — then calling
+ * defaultStartTime, defaultEndTime) onto `this` as props, then calling
  * initOpenHours(source) once it's available.
  */
 export default {
@@ -59,7 +58,8 @@ export default {
     },
 
     async save() {
-      if (this.$listeners.save) {
+      // Vue 3: listeners live in $attrs (onSave) unless declared in `emits`.
+      if (this.$attrs.onSave) {
         this.$emit("save");
         return;
       }
@@ -81,7 +81,7 @@ export default {
     },
 
     revert() {
-      if (this.$listeners.revert) {
+      if (this.$attrs.onRevert) {
         this.$emit("revert");
         return;
       }

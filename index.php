@@ -1,10 +1,12 @@
 <?php
 
 use GearsDigital\WeAreOpen\Facade\WeAreOpenFacade;
+use GearsDigital\WeAreOpen\Field\OpeningHoursField;
 use GearsDigital\WeAreOpen\Schedule\ScheduleTableTagService;
 use GearsDigital\WeAreOpen\Support\Api;
 use GearsDigital\WeAreOpen\Support\SiteYamlKeys;
 use GearsDigital\WeAreOpen\Support\SiteYamlReader;
+use Kirby\Blueprint\Normalizer;
 use Kirby\Cms\App as Kirby;
 
 $autoload = __DIR__.'/vendor/autoload.php';
@@ -12,6 +14,12 @@ $autoload = __DIR__.'/vendor/autoload.php';
 if (is_file($autoload)) {
     require_once $autoload;
 }
+
+// Keeps existing blueprints working: Kirby 6 converts `sections:` entries
+// into fields, but only for section types it knows about.
+// shortcut: Normalizer::$sectionFields is marked @unstable in Kirby 6,
+// drop this once blueprints are expected to use `fields:` only.
+Normalizer::$sectionFields['openinghours'] = 'openinghours';
 
 Kirby::plugin('gearsdigital/we-are-open', [
     'siteMethods' => [
@@ -50,32 +58,8 @@ Kirby::plugin('gearsdigital/we-are-open', [
         },
     ],
 
-    'sections' => [
-        'openinghours' => [
-            'props' => [
-                'label' => function ($label = null) {
-                    return $label ?? t('we-are-open.title');
-                },
-            ],
-            'computed' => [
-                'isPro' => function () {
-                    return class_exists('GearsDigital\\WeAreOpenPro\\Support\\Api');
-                },
-                'openHours' => function () {
-                    $hours = SiteYamlReader::get(SiteYamlKeys::OPENHOURS);
-
-                    return class_exists('GearsDigital\\WeAreOpenPro\\Support\\Api')
-                        ? $hours
-                        : Api::normalizeOpenHours($hours);
-                },
-                'defaultStartTime' => function () {
-                    return option('gearsdigital.we-are-open.defaultStartTime', '08:00:00');
-                },
-                'defaultEndTime' => function () {
-                    return option('gearsdigital.we-are-open.defaultEndTime', '17:00:00');
-                },
-            ],
-        ],
+    'fields' => [
+        'openinghours' => OpeningHoursField::class,
     ],
 
     'api' => [

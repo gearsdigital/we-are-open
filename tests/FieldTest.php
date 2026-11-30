@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace GearsDigital\WeAreOpen\Tests;
 
-use Kirby\Cms\Section;
+use Kirby\Blueprint\Normalizer;
+use Kirby\Form\Field;
 
 /**
- * Regression tests for the 'openinghours' panel section — the extension
+ * Regression tests for the 'openinghours' blueprint field — the extension
  * point that lets We Are Open be embedded in any blueprint (site.yml, a
  * page, ...) instead of only living in its own dedicated view.
  *
  * Loads the real index.php registration (rather than duplicating its
  * closures here) so this can't silently drift from what actually ships.
  */
-final class SectionTest extends \KirbyTestCase
+final class FieldTest extends \KirbyTestCase
 {
     public static function setUpBeforeClass(): void
     {
@@ -22,12 +23,19 @@ final class SectionTest extends \KirbyTestCase
         require_once __DIR__ . '/../index.php';
     }
 
-    private function section(?array $model = null, array $attrs = []): Section
+    private function section(?array $model = null, array $attrs = []): Field
     {
         $model ??= $this->standardOpenHoursModel();
         \Kirby\Cms\App::instance($this->kirbyWithContent(['openhours' => $this->yaml($model)]));
 
-        return new Section('openinghours', ['model' => site(), ...$attrs]);
+        $class = Field::resolve('openinghours');
+
+        return new $class(...['model' => site(), 'name' => 'openingHours', ...$attrs]);
+    }
+
+    public function test_legacy_section_blueprints_map_onto_the_field(): void
+    {
+        $this->assertSame('openinghours', Normalizer::$sectionFields['openinghours'] ?? null);
     }
 
     public function test_default_label_is_translated_title(): void
